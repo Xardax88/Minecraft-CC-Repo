@@ -334,5 +334,5 @@ blitBitmap(logoX, logoY, logoGrid, "9", "b")
 
 -- Texto inferior decorativo
 if h >= 12 then
-    centerText(h - 1, "SECTOR C TEST LABS - ANOMALOUS MATERIALS", colors.lightGray, colors.blue)
+    --centerText(h - 1, "SECTOR C TEST LABS - ANOMALOUS MATERIALS", colors.lightGray, colors.blue)
 end
