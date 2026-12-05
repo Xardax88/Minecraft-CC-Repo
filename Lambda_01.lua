@@ -5,20 +5,35 @@
     Laterales: 2x1 bloques =  72x30 pixeles
 ]]
 
+-- COLORES DEL CARTEL PRINCIPAL (formato 0xRRGGBB)
+local SECCIONES = {
+    logo      = { fondo = 0xD57E1B, frente = 0x000000 },
+    titulo    = { fondo = 0x000000, frente = 0xFFFFFF },
+    subtitulo = { fondo = 0xF2F2F2, frente = 0x000000 },
+}
+
 local CONFIG = {
-    monitors = { main = "monitor_0", left = "monitor_1", right = "monitor_2" },
-    main  = { title = "HELIX", subtitle = "PLANTA DE ENERGIA", id = "H-01" },
+    monitors = { main = "monitor_0", left = "monitor_1", right = "monitor_3" },
+    main  = { title = "LAMBDA", subtitle = "REACTOR COMPLEX", id = "H-01" },
     left  = { title = "COOLANT", message = "SYSTEM", id = "C1", arrow = "<" },
-    right = { title = "REACTOR", message = "ACCESS", id = "R1", arrow = ">" },
+    right = { title = "REACTOR", message = "CORE", id = "R1", arrow = ">" },
 }
 
 -- Colores propios (se redefine la paleta de cada monitor)
-local BG, TXT, ACC, EMB, DARK =
-    colors.blue, colors.white, colors.yellow, colors.cyan, colors.black
+local BG, TXT, ACC, DARK =
+    colors.blue, colors.white, colors.yellow, colors.black
 local PALETTE = {
     [BG] = 0x16243A, [TXT] = 0xF2F2F2, [ACC] = 0xF2C230,
-    [EMB] = 0x3FC7C0, [DARK] = 0x0B0F16,
+    [DARK] = 0x0B0F16,
 }
+
+-- Cada seccion usa su propio par de colores de la paleta
+local LOGO_BG, LOGO_FG = colors.orange, colors.magenta
+local TIT_BG,  TIT_FG  = colors.lightBlue, colors.lime
+local SUB_BG,  SUB_FG  = colors.pink, colors.gray
+PALETTE[LOGO_BG], PALETTE[LOGO_FG] = SECCIONES.logo.fondo, SECCIONES.logo.frente
+PALETTE[TIT_BG],  PALETTE[TIT_FG]  = SECCIONES.titulo.fondo, SECCIONES.titulo.frente
+PALETTE[SUB_BG],  PALETTE[SUB_FG]  = SECCIONES.subtitulo.fondo, SECCIONES.subtitulo.frente
 
 -- Fuente 5x7: cada numero es una fila (5 bits)
 local FONT = {
@@ -126,7 +141,7 @@ local function emblem(c, cx, cy, r)
             local ax, ay = math.abs(x), math.abs(y)
             local d = math.max(ax, ax * 0.5 + ay * 0.866)
             if (d <= r and d >= r - 4) or x * x + y * y <= (r / 3) ^ 2 then
-                set(c, cx + x, cy + y, EMB)
+                set(c, cx + x, cy + y, LOGO_FG)
             end
         end
     end
@@ -139,14 +154,29 @@ local function drawMain(c, cfg)
             set(c, x, y, (x + y) % 12 < 6 and ACC or DARK)
         end
     end
-    local textArea = c.w - 62
-    local sx = fit(cfg.title, textArea, 4)
-    drawText(c, 8, 15, cfg.title, TXT, sx, 3)
-    rect(c, 8, 39, textArea - 6, 3, ACC)
-    drawText(c, 8, 47, cfg.subtitle, TXT, fit(cfg.subtitle, textArea, 2), 2)
-    emblem(c, c.w - 28, 36, 22)
+    -- Las medidas son multiplos de 2 (ancho) y 3 (alto)
+    -- para que los colores no se mezclen entre secciones
+    local logoW = 60
+    local textW = c.w - logoW - 2
+
+    -- 1) Titulo
+    rect(c, 0, 6, textW, 36, TIT_BG)
+    drawText(c, 8, 13, cfg.title, TIT_FG, fit(cfg.title, textW - 14, 4), 3)
+
+    -- 2) Subtitulo
+    rect(c, 0, 45, textW, 21, SUB_BG)
+    drawText(c, 8, 49, cfg.subtitle, SUB_FG, fit(cfg.subtitle, textW - 14, 2), 2)
+
+    -- 3) Logo
+    local logoX = c.w - logoW
+    rect(c, logoX, 6, logoW, 60, LOGO_BG)
+    emblem(c, logoX + 30, 32, 22)
+    centerText(c, logoX, logoW, 57, cfg.id, LOGO_FG, 1, 1)
+
+    -- separadores y franja inferior
+    rect(c, 0, 42, textW, 3, ACC)
+    rect(c, textW, 6, 2, 60, DARK)
     rect(c, 0, c.h - 6, c.w, 6, DARK)
-    drawText(c, c.w - textWidth(cfg.id, 1) - 4, c.h - 15, cfg.id, ACC, 1, 1)
 end
 
 local function drawSide(c, cfg)
@@ -180,5 +210,3 @@ end
 show(CONFIG.monitors.main, drawMain, CONFIG.main)
 show(CONFIG.monitors.left, drawSide, CONFIG.left)
 show(CONFIG.monitors.right, drawSide, CONFIG.right)
-
-run()
