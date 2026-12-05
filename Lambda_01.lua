@@ -6,53 +6,111 @@
 ]]
 
 -- COLORES DEL CARTEL PRINCIPAL (formato 0xRRGGBB)
-local SECCIONES = {
-    logo      = { fondo = 0xD57E1B, frente = 0x000000 },
-    titulo    = { fondo = 0x000000, frente = 0xFFFFFF },
-    subtitulo = { fondo = 0xF2F2F2, frente = 0x000000 },
+local SECCIONES                    = {
+    logo      = { fondo = 0xDF8624, frente = 0x000000 },
+    titulo    = { fondo = 0xFFFFFF, frente = 0x000000 },
+    subtitulo = { fondo = 0x0A0A0A, frente = 0xF2F2F2 },
 }
 
-local CONFIG = {
-    monitors = { main = "monitor_0", left = "monitor_1", right = "monitor_3" },
-    main  = { title = "LAMBDA", subtitle = "REACTOR COMPLEX", id = "H-01" },
-    left  = { title = "COOLANT", message = "SYSTEM", id = "C1", arrow = "<" },
-    right = { title = "REACTOR", message = "CORE", id = "R1", arrow = ">" },
+-- COLORES DE LOS CARTELES SECUNDARIOS
+local COLORES_IZQ                  = {
+    fondo       = 0x0000C0, -- panel central
+    titulo      = 0xF2F2F2,
+    mensaje     = 0xF2C230,
+    flechaFondo = 0x0B0F16,
+    flecha      = 0xF2C230,
+    idFondo     = 0xF2F2F2,
+    id          = 0x0B0F16,
+}
+
+local COLORES_DER                  = {
+    fondo       = 0xC00000,
+    titulo      = 0xF2F2F2,
+    mensaje     = 0xF2C230,
+    flechaFondo = 0x0B0F16,
+    flecha      = 0xF2C230,
+    idFondo     = 0xF2F2F2,
+    id          = 0x0B0F16,
+}
+
+local CONFIG                       = {
+    monitors = { main = "monitor_0", left = "monitor_1", right = "monitor_2" },
+    main     = { title = "LAMBDA", subtitle = "REACTOR COMPLEX", id = "Sector F" },
+    left     = { title = "COOLANT", message = "SYSTEM", id = "C1", arrow = "<", lado = "izq", colores = COLORES_IZQ },
+    right    = { title = "REACTOR", message = "CORE", id = "R1", arrow = ">", lado = "der", colores = COLORES_DER },
 }
 
 -- Colores propios (se redefine la paleta de cada monitor)
-local BG, TXT, ACC, DARK =
+local BG, TXT, ACC, DARK           =
     colors.blue, colors.white, colors.yellow, colors.black
-local PALETTE = {
-    [BG] = 0x16243A, [TXT] = 0xF2F2F2, [ACC] = 0xF2C230,
+local PALETTE                      = {
+    [BG] = 0x16243A,
+    [TXT] = 0xF2F2F2,
+    [ACC] = 0xF2C230,
     [DARK] = 0x0B0F16,
 }
 
 -- Cada seccion usa su propio par de colores de la paleta
-local LOGO_BG, LOGO_FG = colors.orange, colors.magenta
-local TIT_BG,  TIT_FG  = colors.lightBlue, colors.lime
-local SUB_BG,  SUB_FG  = colors.pink, colors.gray
+local LOGO_BG, LOGO_FG             = colors.orange, colors.magenta
+local TIT_BG, TIT_FG               = colors.lightBlue, colors.lime
+local SUB_BG, SUB_FG               = colors.pink, colors.gray
 PALETTE[LOGO_BG], PALETTE[LOGO_FG] = SECCIONES.logo.fondo, SECCIONES.logo.frente
-PALETTE[TIT_BG],  PALETTE[TIT_FG]  = SECCIONES.titulo.fondo, SECCIONES.titulo.frente
-PALETTE[SUB_BG],  PALETTE[SUB_FG]  = SECCIONES.subtitulo.fondo, SECCIONES.subtitulo.frente
+PALETTE[TIT_BG], PALETTE[TIT_FG]   = SECCIONES.titulo.fondo, SECCIONES.titulo.frente
+PALETTE[SUB_BG], PALETTE[SUB_FG]   = SECCIONES.subtitulo.fondo, SECCIONES.subtitulo.frente
+
+-- Casillas de paleta de los laterales (cada monitor tiene su paleta)
+local SLOTS                        = {
+    fondo = colors.blue,
+    titulo = colors.white,
+    mensaje = colors.yellow,
+    flechaFondo = colors.black,
+    flecha = colors.orange,
+    idFondo = colors.magenta,
+    id = colors.lightBlue,
+}
 
 -- Fuente 5x7: cada numero es una fila (5 bits)
-local FONT = {
-    A={14,17,17,31,17,17,17}, B={30,17,17,30,17,17,30}, C={14,17,16,16,16,17,14},
-    D={30,17,17,17,17,17,30}, E={31,16,16,30,16,16,31}, F={31,16,16,30,16,16,16},
-    G={14,17,16,23,17,17,15}, H={17,17,17,31,17,17,17}, I={14,4,4,4,4,4,14},
-    J={7,2,2,2,2,18,12},      K={17,18,20,24,20,18,17}, L={16,16,16,16,16,16,31},
-    M={17,27,21,21,17,17,17}, N={17,25,21,19,17,17,17}, O={14,17,17,17,17,17,14},
-    P={30,17,17,30,16,16,16}, Q={14,17,17,17,21,18,13}, R={30,17,17,30,20,18,17},
-    S={15,16,16,14,1,1,30},   T={31,4,4,4,4,4,4},       U={17,17,17,17,17,17,14},
-    V={17,17,17,17,17,10,4},  W={17,17,17,21,21,21,10}, X={17,17,10,4,10,17,17},
-    Y={17,17,10,4,4,4,4},     Z={31,1,2,4,8,16,31},
-    ["0"]={14,17,19,21,25,17,14}, ["1"]={4,12,4,4,4,4,14},
-    ["2"]={14,17,1,2,4,8,31},     ["3"]={30,1,1,14,1,1,30},
-    ["4"]={2,6,10,18,31,2,2},     ["5"]={31,16,30,1,1,17,14},
-    ["6"]={6,8,16,30,17,17,14},   ["7"]={31,1,2,4,8,8,8},
-    ["8"]={14,17,17,14,17,17,14}, ["9"]={14,17,17,15,1,2,12},
-    ["-"]={0,0,0,31,0,0,0},       ["<"]={2,4,8,16,8,4,2},
-    [">"]={8,4,2,1,2,4,8},        [" "]={0,0,0,0,0,0,0},
+local FONT                         = {
+    A = { 14, 17, 17, 31, 17, 17, 17 },
+    B = { 30, 17, 17, 30, 17, 17, 30 },
+    C = { 14, 17, 16, 16, 16, 17, 14 },
+    D = { 30, 17, 17, 17, 17, 17, 30 },
+    E = { 31, 16, 16, 30, 16, 16, 31 },
+    F = { 31, 16, 16, 30, 16, 16, 16 },
+    G = { 14, 17, 16, 23, 17, 17, 15 },
+    H = { 17, 17, 17, 31, 17, 17, 17 },
+    I = { 14, 4, 4, 4, 4, 4, 14 },
+    J = { 7, 2, 2, 2, 2, 18, 12 },
+    K = { 17, 18, 20, 24, 20, 18, 17 },
+    L = { 16, 16, 16, 16, 16, 16, 31 },
+    M = { 17, 27, 21, 21, 17, 17, 17 },
+    N = { 17, 25, 21, 19, 17, 17, 17 },
+    O = { 14, 17, 17, 17, 17, 17, 14 },
+    P = { 30, 17, 17, 30, 16, 16, 16 },
+    Q = { 14, 17, 17, 17, 21, 18, 13 },
+    R = { 30, 17, 17, 30, 20, 18, 17 },
+    S = { 15, 16, 16, 14, 1, 1, 30 },
+    T = { 31, 4, 4, 4, 4, 4, 4 },
+    U = { 17, 17, 17, 17, 17, 17, 14 },
+    V = { 17, 17, 17, 17, 17, 10, 4 },
+    W = { 17, 17, 17, 21, 21, 21, 10 },
+    X = { 17, 17, 10, 4, 10, 17, 17 },
+    Y = { 17, 17, 10, 4, 4, 4, 4 },
+    Z = { 31, 1, 2, 4, 8, 16, 31 },
+    ["0"] = { 14, 17, 19, 21, 25, 17, 14 },
+    ["1"] = { 4, 12, 4, 4, 4, 4, 14 },
+    ["2"] = { 14, 17, 1, 2, 4, 8, 31 },
+    ["3"] = { 30, 1, 1, 14, 1, 1, 30 },
+    ["4"] = { 2, 6, 10, 18, 31, 2, 2 },
+    ["5"] = { 31, 16, 30, 1, 1, 17, 14 },
+    ["6"] = { 6, 8, 16, 30, 17, 17, 14 },
+    ["7"] = { 31, 1, 2, 4, 8, 8, 8 },
+    ["8"] = { 14, 17, 17, 14, 17, 17, 14 },
+    ["9"] = { 14, 17, 17, 15, 1, 2, 12 },
+    ["-"] = { 0, 0, 0, 31, 0, 0, 0 },
+    ["<"] = { 2, 4, 8, 16, 8, 4, 2 },
+    [">"] = { 8, 4, 2, 1, 2, 4, 8 },
+    [" "] = { 0, 0, 0, 0, 0, 0, 0 },
 }
 
 --------------------------------------------------
@@ -86,7 +144,7 @@ local function drawText(c, x, y, s, col, sx, sy)
             for bit = 0, 4 do
                 if math.floor(g[row] / 2 ^ (4 - bit)) % 2 == 1 then
                     rect(c, x + (n - 1) * 6 * sx + bit * sx,
-                         y + (row - 1) * sy, sx, sy, col)
+                        y + (row - 1) * sy, sx, sy, col)
                 end
             end
         end
@@ -134,60 +192,82 @@ end
 -- CARTELES
 --------------------------------------------------
 
--- Emblema original: anillo hexagonal con nucleo
+-- Emblema: simbolo Lambda dentro de un anillo circular
 local function emblem(c, cx, cy, r)
+    local s = r / 22
+    -- 1) Anillo exterior
     for y = -r, r do
         for x = -r, r do
-            local ax, ay = math.abs(x), math.abs(y)
-            local d = math.max(ax, ax * 0.5 + ay * 0.866)
-            if (d <= r and d >= r - 4) or x * x + y * y <= (r / 3) ^ 2 then
+            local d2 = x * x + y * y
+            if d2 <= r * r and d2 >= (r - 3.2 * s) ^ 2 then
                 set(c, cx + x, cy + y, LOGO_FG)
             end
         end
     end
+
+    -- Helper para dibujar trazos gruesos del simbolo Lambda
+    local function seg(x1, y1, x2, y2, w)
+        local steps = math.ceil(math.max(math.abs(x2 - x1), math.abs(y2 - y1)) * 2)
+        for i = 0, steps do
+            local t = steps == 0 and 0 or i / steps
+            local px = math.floor(x1 + (x2 - x1) * t + 0.5)
+            local py = math.floor(y1 + (y2 - y1) * t + 0.5)
+            rect(c, cx + px - math.floor(w / 2), cy + py - math.floor(w / 2), w, w, LOGO_FG)
+        end
+    end
+
+    local w = math.max(2, math.floor(3 * s + 0.5))
+    -- 2) Trazo superior horizontal
+    seg(-5 * s, -11 * s, -1 * s, -11 * s, w)
+    -- 3) Trazo principal diagonal (de arriba-izq a abajo-der)
+    seg(-1 * s, -11 * s, 6 * s, 11 * s, w)
+    -- 4) Pie derecho
+    seg(6 * s, 11 * s, 9 * s, 10 * s, w)
+    -- 5) Pata izquierda diagonal
+    seg(1 * s, -3 * s, -7 * s, 11 * s, w)
 end
 
 local function drawMain(c, cfg)
-    -- franja superior de advertencia
-    for y = 0, 5 do
-        for x = 0, c.w - 1 do
-            set(c, x, y, (x + y) % 12 < 6 and ACC or DARK)
-        end
-    end
     -- Las medidas son multiplos de 2 (ancho) y 3 (alto)
     -- para que los colores no se mezclen entre secciones
     local logoW = 60
     local textW = c.w - logoW - 2
 
     -- 1) Titulo
-    rect(c, 0, 6, textW, 36, TIT_BG)
-    drawText(c, 8, 13, cfg.title, TIT_FG, fit(cfg.title, textW - 14, 4), 3)
+    rect(c, 0, 0, textW, 42, TIT_BG)
+    drawText(c, 8, 10, cfg.title, TIT_FG, fit(cfg.title, textW - 14, 4), 3)
 
     -- 2) Subtitulo
-    rect(c, 0, 45, textW, 21, SUB_BG)
-    drawText(c, 8, 49, cfg.subtitle, SUB_FG, fit(cfg.subtitle, textW - 14, 2), 2)
+    rect(c, 0, 45, textW, 27, SUB_BG)
+    drawText(c, 8, 51, cfg.subtitle, SUB_FG, fit(cfg.subtitle, textW - 14, 2), 2)
 
     -- 3) Logo
     local logoX = c.w - logoW
-    rect(c, logoX, 6, logoW, 60, LOGO_BG)
+    rect(c, logoX, 0, logoW, c.h, LOGO_BG)
     emblem(c, logoX + 30, 32, 22)
-    centerText(c, logoX, logoW, 57, cfg.id, LOGO_FG, 1, 1)
+    centerText(c, logoX, logoW, 60, cfg.id, LOGO_FG, 1, 1)
 
-    -- separadores y franja inferior
+    -- separadores
     rect(c, 0, 42, textW, 3, ACC)
-    rect(c, textW, 6, 2, 60, DARK)
-    rect(c, 0, c.h - 6, c.w, 6, DARK)
+    rect(c, textW, 0, 2, c.h, DARK)
 end
 
 local function drawSide(c, cfg)
     local side = 14
     local body = c.w - side * 2
-    rect(c, 0, 0, side, c.h, DARK)
-    rect(c, c.w - side, 0, side, c.h, TXT)
-    centerText(c, 0, side, 8, cfg.arrow, ACC, 2, 2)
-    centerText(c, side, body, 6, cfg.title, TXT, 1, 1)
-    centerText(c, side, body, 17, cfg.message, ACC, 1, 1)
-    centerText(c, c.w - side, side, 11, cfg.id, DARK, 1, 1)
+
+    -- La flecha va del lado hacia el que apunta
+    local arrowX, idX = 0, c.w - side
+    if cfg.lado == "der" then arrowX, idX = idX, arrowX end
+
+    rect(c, arrowX, 0, side, c.h, SLOTS.flechaFondo)
+    rect(c, side, 0, body, c.h, SLOTS.fondo)
+    rect(c, idX, 0, side, c.h, SLOTS.idFondo)
+
+    centerText(c, arrowX, side, 8, cfg.arrow, SLOTS.flecha, 2, 2)
+    centerText(c, side, body, 6, cfg.title, SLOTS.titulo, 1, 1)
+    centerText(c, side, body, 17, cfg.message, SLOTS.mensaje, 1, 1)
+    centerText(c, idX, side, 11, cfg.id, SLOTS.id, 1, 1)
 end
 
 --------------------------------------------------
@@ -200,7 +280,12 @@ local function show(name, draw, cfg)
         return
     end
     mon.setTextScale(0.5)
-    for col, rgb in pairs(PALETTE) do mon.setPaletteColour(col, rgb) end
+    local paleta = PALETTE
+    if cfg.colores then
+        paleta = {}
+        for nombre, col in pairs(SLOTS) do paleta[col] = cfg.colores[nombre] end
+    end
+    for col, rgb in pairs(paleta) do mon.setPaletteColour(col, rgb) end
     local c = newCanvas(mon)
     draw(c, cfg)
     render(mon, c)
